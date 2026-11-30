@@ -95,6 +95,17 @@ class JobGuardTests(unittest.TestCase):
         self.assertEqual(self.client.post("/history/clear", data=token).status_code, 303)
         self.assertEqual(self.client.get(second).status_code, 404)
 
+    def test_hosted_bootstrap_creates_the_database_directory(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "instance" / "history.sqlite3"
+        hosted = create_app({"SECRET_KEY": "hosted-test", "DATABASE": path,
+                             "BOOTSTRAP_ADMIN_PASSWORD": self.password})
+        self.assertTrue(path.is_file())
+        admin = hosted.test_client()
+        self.assertEqual(self.auth(admin, "/admin/login", "admin_jobguardai").headers["Location"], "/admin")
+        self.assertEqual(admin.get("/admin").status_code, 200)
+
     def test_home_checker_entry_and_member_destination(self):
         visitor = self.app.test_client()
         self.assertIn(b'href="/checker">Check Job Advert', visitor.get("/").data)

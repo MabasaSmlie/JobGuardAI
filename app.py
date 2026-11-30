@@ -50,7 +50,9 @@ def create_app(config=None):
 
     def database():
         if "db" not in g:
-            g.db = sqlite3.connect(app.config["DATABASE"])
+            database_path = app.config["DATABASE"]
+            Path(database_path).parent.mkdir(parents=True, exist_ok=True)
+            g.db = sqlite3.connect(database_path)
             g.db.row_factory = sqlite3.Row
             g.db.execute("""CREATE TABLE IF NOT EXISTS analyses (
                 id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, title TEXT NOT NULL,
