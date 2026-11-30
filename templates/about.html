@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}About · JobGuard AI{% endblock %}
+{% block content %}
+<section class="wrap section"><p class="eyebrow">ABOUT THE PROJECT</p><h1>JobGuard AI</h1><p class="lede">A university project that helps job seekers assess adverts and decide what to verify before applying.</p>
+<div class="cards result-grid">
+<article class="card"><h2>Dataset</h2><p>The model learns from the Real or Fake Job Posting Prediction dataset, which labels adverts as legitimate or fraudulent.</p><a href="https://www.kaggle.com/datasets/shivamb/real-or-fake-fake-jobposting-prediction" rel="noreferrer">View the dataset on Kaggle</a></article>
+<article class="card"><h2>Technology</h2><p>Python and Flask serve HTML, CSS and JavaScript. Pandas and NumPy support data preparation, scikit-learn trains the TF-IDF and Logistic Regression pipeline, Joblib stores it, and SQLite stores saved history.</p></article>
+<article class="card"><h2>Responsible use</h2><p>A risk estimate can be wrong. Treat it as a prompt to verify a vacancy independently. Remove personal information before submitting an advert and save only the analyses you intend to keep.</p></article>
+<article class="card"><h2>Limitations</h2><p>Text alone cannot establish who posted a job. The model may miss new scam tactics and may generalise poorly to other languages, locations or industries. The rule-based checks may miss paraphrased requests or flag legitimate wording.</p></article>
+</div></section>
+{% endblock %}

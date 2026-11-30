@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard · JobGuard AI{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <p class="admin-sidebar-label">Administration</p>
+    <nav aria-label="Dashboard navigation">
+      <a href="#overview" aria-current="page">Overview</a>
+      <a href="#accounts">Accounts</a>
+      <a href="#risk">Analysis breakdown</a>
+      <a href="{{ url_for('dashboard') }}">Model performance</a>
+    </nav>
+    <div class="admin-profile">
+      <span class="admin-avatar" aria-hidden="true">{{ g.user.username[0]|upper }}</span>
+      <div><strong>{{ g.user.username }}</strong><small>Administrator</small></div>
+    </div>
+  </aside>
+  <section class="admin-main" id="overview" aria-labelledby="admin-title">
+    {% set saved_total = counts.values()|sum %}
+    <header class="admin-heading">
+      <h1 id="admin-title">Admin dashboard</h1>
+      <p>Review registered accounts and saved advert analyses.</p>
+    </header>
+    <dl class="admin-stats">
+      <div><dt>Registered accounts</dt><dd>{{ '{:,}'.format(totals.total) }}</dd></div>
+      <div><dt>Administrators</dt><dd>{{ '{:,}'.format(totals.admins) }}</dd></div>
+      <div><dt>Saved analyses</dt><dd>{{ '{:,}'.format(saved_total) }}</dd></div>
+    </dl>
+    <div class="admin-panels">
+      <section class="admin-panel" id="accounts" aria-labelledby="accounts-title">
+        <header class="admin-panel-heading">
+          <h2 id="accounts-title">Accounts</h2>
+          <p>Most recently registered first</p>
+        </header>
+        <div class="table-wrap">
+          <table class="admin-table" aria-labelledby="accounts-title">
+            <thead><tr><th scope="col">Account</th><th scope="col">Role</th><th scope="col">Created (UTC)</th></tr></thead>
+            <tbody>
+            {% for user in users %}
+              <tr>
+                <th scope="row"><span class="account-name"><span class="admin-avatar" aria-hidden="true">{{ user.username[0]|upper }}</span>{{ user.username }}</span></th>
+                <td><span class="admin-role{% if user.role == 'admin' %} admin-role-elevated{% endif %}">{{ 'Administrator' if user.role == 'admin' else 'Member' }}</span></td>
+                <td><time datetime="{{ user.created.replace(' ', 'T') }}Z">{{ user.created }}</time></td>
+              </tr>
+            {% else %}
+              <tr><td colspan="3">No accounts on this page.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <footer class="admin-table-footer">
+          {% if users %}<span>{{ offset + 1 }}–{{ offset + users|length }} of {{ totals.total }}</span>{% endif %}
+          <div class="actions">
+            {% if offset > 0 %}<a class="ghost" href="{{ url_for('admin', offset=[offset - 25, 0]|max) }}#accounts">Newer</a>{% endif %}
+            {% if offset + 25 < totals.total %}<a class="ghost" href="{{ url_for('admin', offset=offset + 25) }}#accounts">Older</a>{% endif %}
+          </div>
+        </footer>
+      </section>
+      <section class="admin-panel admin-risk" id="risk" aria-labelledby="risk-title">
+        <header class="admin-panel-heading">
+          <h2 id="risk-title">Saved analyses by risk</h2>
+          <p>Share of all saved results</p>
+        </header>
+        {% if not saved_total %}<p class="admin-empty">No analyses have been saved yet.</p>{% endif %}
+        <dl class="admin-risk-list">
+          {% for risk in ['Low','Medium','High'] %}
+          {% set count = counts.get(risk, 0) %}
+          <div class="{{ risk|lower }}">
+            <dt><span class="admin-risk-dot" aria-hidden="true"></span>{{ risk }} risk</dt>
+            <dd>{{ '{:,}'.format(count) }}</dd>
+            <dd class="admin-risk-track"><meter min="0" max="{{ saved_total or 1 }}" value="{{ count }}" aria-label="{{ risk }} risk share of saved analyses"></meter></dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </section>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Assess a job advertisement for potential fraud before you apply.">
+  <title>{% block title %}JobGuard AI{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static',filename='shield.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='css/app.css') }}">
+  <script src="{{ url_for('static',filename='js/app.js') }}" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('home') }}"><img src="{{ url_for('static',filename='shield.svg') }}" alt="" width="36" height="36">JobGuard <em>AI</em></a>
+    <button class="menu ghost" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav-links" id="nav-links">
+      {% for endpoint,label in [('home','Home'),('checker','Advert Checker'),('history','History'),('dashboard','AI Model'),('about','About')] %}
+      <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      {% if g.user %}
+        {% if g.user.role == 'admin' %}<a class="admin-nav" href="{{ url_for('admin') }}"{% if request.endpoint == 'admin' %} aria-current="page"{% endif %}>Admin</a>{% endif %}
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button type="submit" class="nav-auth">Sign out</button></form>
+      {% else %}
+        <a href="{{ url_for('login') }}"{% if request.endpoint == 'login' %} aria-current="page"{% endif %}>User sign in</a>
+        <a href="{{ url_for('admin_login') }}"{% if request.endpoint == 'admin_login' %} aria-current="page"{% endif %}>Admin sign in</a>
+        <a class="nav-auth" href="{{ url_for('register') }}"{% if request.endpoint == 'register' %} aria-current="page"{% endif %}>Create account</a>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+<main id="main">
+{% for message in get_flashed_messages() %}<div class="wrap flash" role="status">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer"><div class="wrap footer-row"><strong>JobGuard AI</strong><span>Job advert risk checker · University project</span><a href="{{ url_for('about') }}">About this project</a></div></footer>
+</body>
+</html>

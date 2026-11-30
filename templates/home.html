@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero hero-photo"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">JOB ADVERT RISK CHECKER</p>
+    <h1>Check the advert.<br><span>Then decide.</span></h1>
+    <p class="lede">Before you send a CV, share your details or pay a fee, check the job advert for signs of a scam.</p>
+    <div class="actions"><a class="button" href="{{ url_for('checker') }}">Check Job Advert</a><a class="hero-link" href="#warning-signs">Know the warning signs</a></div>
+  </div>
+  <figure class="sample">
+    <figcaption><span>Example advert</span><span>Fictional listing</span></figcaption>
+    <div class="sample-paper">
+      <p class="sample-meta">REMOTE · ENTRY LEVEL</p>
+      <h2>Remote Support Assistant</h2>
+      <p>Flexible hours with immediate start. <mark>Apply today or lose your spot.</mark> To secure your interview, <mark>pay a registration fee.</mark></p>
+    </div>
+    <div class="sample-review">
+      <img src="{{ url_for('static',filename='shield.svg') }}" width="34" height="34" alt="">
+      <div><strong>Rule-based warning</strong><p>Upfront payment requested</p></div>
+      <span class="sample-alert" aria-hidden="true">!</span>
+    </div>
+  </figure>
+</div></section>
+<section class="wrap section warning-section" id="warning-signs">
+  <div class="section-heading"><div><p class="eyebrow">EMPLOYMENT SCAMS</p><h2>What to look out for</h2></div><p>Start with what the advert asks you to do and who’s asking.</p></div>
+  <div class="warning-layout">
+  <figure class="warning-photo" data-reveal>
+    <img src="{{ url_for('static',filename='images/verify-advert.jpg') }}" width="900" height="600" loading="lazy" decoding="async" alt="A job seeker compares a printed advert with information on a laptop.">
+  </figure>
+  <div class="warning-list" data-reveal>
+    <article><h3>Upfront fees</h3><p>Check requests for training, registration or equipment payments directly with the employer.</p></article>
+    <article><h3>Personal information</h3><p>Verify who is asking before sharing identity documents, bank details or one-time codes.</p></article>
+    <article><h3>Unverified recruiters</h3><p>Find the vacancy and the recruiter’s contact details on the employer’s official website.</p></article>
+  </div></div>
+</section>
+<section class="section band"><div class="wrap split method" data-reveal>
+  <div><p class="eyebrow">HOW IT WORKS</p><h2>Two ways to assess<br>a job advert</h2><a class="text-link" href="{{ url_for('dashboard') }}">Explore the AI model</a></div>
+  <dl><div><dt>Model estimate</dt><dd>A model trained on labelled job adverts estimates fraud risk from patterns in the text.</dd></div><div><dt>Warning signs</dt><dd>Separate rules flag wording and details you can verify yourself.</dd></div></dl>
+</div></section>
+{% endblock %}

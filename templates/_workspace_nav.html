@@ -1,0 +1,4 @@
+<nav class="workspace-nav" aria-label="User workspace">
+  <a href="{{ url_for('checker') }}"{% if request.endpoint in ('checker','save') %} aria-current="page"{% endif %}>Advert checker</a>
+  <a href="{{ url_for('history') }}"{% if request.endpoint in ('history','view_result') %} aria-current="page"{% endif %}>Saved analyses</a>
+</nav>

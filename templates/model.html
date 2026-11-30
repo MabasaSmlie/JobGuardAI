@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}AI Model · JobGuard AI{% endblock %}
+{% block content %}
+<section class="wrap section"><p class="eyebrow">AI MODEL DASHBOARD</p><h1>How the model performed</h1><p class="lede">Evaluation on {{ '{:,}'.format(report.test_rows) }} held-out ads, including {{ report.test_fraudulent }} labelled fraudulent.</p>
+<div class="cards metrics">
+{% for key,label in [('accuracy','Accuracy'),('precision','Precision'),('recall','Recall'),('f1','F1-score'),('roc_auc','ROC-AUC')] %}
+<article class="card metric"><h2>{{ label }}</h2><strong>{{ '%.3f'|format(report.metrics[key]) }}</strong></article>
+{% endfor %}
+</div>
+<div class="cards result-grid followup">
+<article class="card"><h2>Confusion matrix</h2><p class="muted">Rows show actual labels. Columns show predictions at a score threshold of 0.50.</p>
+<div class="table-wrap"><table class="matrix"><thead><tr><th scope="col">Actual label</th><th scope="col">Legitimate</th><th scope="col">Fraudulent</th></tr></thead><tbody>
+<tr><th scope="row">Legitimate</th><td class="correct">{{ report.matrix[0][0] }}</td><td class="incorrect">{{ report.matrix[0][1] }}</td></tr>
+<tr><th scope="row">Fraudulent</th><td class="incorrect">{{ report.matrix[1][0] }}</td><td class="correct">{{ report.matrix[1][1] }}</td></tr>
+</tbody></table></div></article>
+<article class="card"><h2>Source dataset</h2><p class="muted">{{ '{:,}'.format(report.source_rows) }} adverts before cleaning and deduplication.</p>
+<dl class="distribution"><dt>Legitimate</dt><dd>{{ '{:,}'.format(report.legitimate) }}</dd><dt>Fraudulent</dt><dd>{{ '{:,}'.format(report.fraudulent) }}</dd></dl>
+<meter min="0" max="{{ report.source_rows }}" value="{{ report.legitimate }}" aria-label="Proportion of dataset labelled legitimate"></meter>
+</article></div>
+<article class="card followup"><h2>Training methodology</h2><p>After removing blank and duplicate text and conflicting labels, a stratified split kept a similar fraud proportion in training and testing. TF-IDF learned word and phrase weights from the {{ '{:,}'.format(report.train_rows) }} training ads. Logistic Regression used balanced class weights to give rarer fraud examples more influence.</p><p>The checker uses presentation bands of low below 30%, medium from 30% to below 65%, and high from 65%. These bands are separate from the dashboard’s binary classification threshold.</p></article>
+</section>
+{% endblock %}

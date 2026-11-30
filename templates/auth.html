@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Update Email' if upgrading else 'Create Account' if registering else 'Admin Sign In' if admin_sign_in else 'User Sign In' }} · JobGuard AI{% endblock %}
+{% block content %}
+<section class="wrap section auth-layout{% if admin_sign_in %} admin-auth{% else %} member-auth{% endif %}">
+  <div class="auth-intro">
+    {% if admin_sign_in %}
+    <img class="admin-auth-mark" src="{{ url_for('static', filename='shield.svg') }}" width="52" height="52" alt="">
+    {% endif %}
+    <p class="eyebrow">{{ 'ADMINISTRATION' if admin_sign_in else 'JOBGUARD ACCOUNT' }}</p>
+    <h1>{{ 'Switch to email sign-in' if upgrading else 'Create an account' if registering else 'Admin sign in' if admin_sign_in else 'User sign in' }}</h1>
+    <p class="lede">{{ 'Enter your original username and password, then add the email you want to use.' if upgrading else 'Use your email address and a password to check adverts and keep your saved results in one place.' if registering else 'Sign in with your administrator account to open the dashboard.' if admin_sign_in else 'Sign in or create an account to continue to the advert checker.' if session.get('member_destination') == url_for('checker') else 'Sign in to check an advert or revisit your saved results.' }}</p>
+  </div>
+  <form class="card auth-form" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf_token }}">
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    {% if admin_sign_in or upgrading %}
+    <label>{{ 'Original username' if upgrading else 'Username' }}<input name="username" autocomplete="username" value="{{ username|default('') }}" required maxlength="32"></label>
+    {% endif %}
+    {% if not admin_sign_in %}
+    <label>Email address<input name="email" type="email" autocomplete="{{ 'email' if upgrading else 'username' }}" value="{{ email|default('') }}" required maxlength="254"></label>
+    {% endif %}
+    <label>Password<input name="password" type="password" autocomplete="{{ 'new-password' if registering else 'current-password' }}" required maxlength="128" {% if registering %}minlength="12" aria-describedby="password-hint"{% endif %}></label>
+    {% if registering %}
+    <p id="password-hint" class="muted">Use at least 12 characters.</p>
+    <label>Confirm password<input name="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="128"></label>
+    {% endif %}
+    <button class="button">{{ 'Update Email' if upgrading else 'Create Account' if registering else 'Admin Sign In' if admin_sign_in else 'User Sign In' }}</button>
+    <p class="auth-switch">{% if upgrading %}<a href="{{ url_for('login') }}">Back to user sign in</a>{% elif registering %}Already registered? <a href="{{ url_for('login') }}">Sign in</a>{% elif admin_sign_in %}<a href="{{ url_for('login') }}">Go to user sign in</a>{% else %}New to JobGuard AI? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+    {% if not registering and not upgrading and not admin_sign_in %}<p class="auth-legacy"><a href="{{ url_for('upgrade_account') }}">Previously used a username?</a></p>{% endif %}
+  </form>
+</section>
+{% endblock %}

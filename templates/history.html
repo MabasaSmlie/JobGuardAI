@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}History · JobGuard AI{% endblock %}
+{% block content %}
+<section class="wrap section workspace workspace-history">
+{% include "_workspace_nav.html" %}
+<header class="workspace-heading history-heading"><div><h1>Saved analyses</h1><p class="lede">Review the results saved to your account.</p></div><a class="button" href="{{ url_for('checker') }}">Check an Advert</a></header>
+<div class="card history-panel">
+  <form class="filters" method="get">
+    <label>Search title or company<input type="search" name="q" value="{{ query }}" maxlength="120" placeholder="Search saved analyses"></label>
+    <label>Risk level<select name="risk"><option value="">All risk levels</option>{% for level in risks %}<option{% if risk == level %} selected{% endif %}>{{ level }}</option>{% endfor %}</select></label>
+    <button class="button">Filter</button>
+  </form>
+  {% if records %}
+  <div class="table-wrap"><table><thead><tr><th scope="col">Job title</th><th scope="col">Company</th><th scope="col">Risk</th><th scope="col">Saved date</th><th scope="col">Actions</th></tr></thead>
+  <tbody>{% for row in records %}<tr><td><strong>{{ row.title or 'Untitled advert' }}</strong></td><td>{{ row.company or '—' }}</td><td><span class="pill {{ row.risk|lower }}">{{ row.risk }}</span></td><td>{{ row.created }}</td><td><div class="row-actions"><a href="{{ url_for('view_result',record_id=row.id) }}">View</a><form method="post" action="{{ url_for('delete',record_id=row.id) }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="link danger">Delete</button></form></div></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="history-empty"><p class="empty">{{ 'No results match your filters.' if query or risk else 'No saved analyses yet.' }}</p>{% if not query and not risk %}<p>Saved results will appear here after you choose Save Result.</p>{% endif %}</div>{% endif %}
+  {% if records or query or risk %}<form class="followup" method="post" action="{{ url_for('clear') }}" data-confirm="Delete all saved analyses, including results outside the current filter?"><input type="hidden" name="csrf" value="{{ csrf_token }}"><button class="ghost danger">Clear History</button></form>{% endif %}
+</div></section>
+{% endblock %}

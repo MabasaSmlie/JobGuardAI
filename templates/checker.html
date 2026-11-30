@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Advert Checker · JobGuard AI{% endblock %}
+{% block content %}
+<section class="wrap section workspace workspace-checker">
+{% include "_workspace_nav.html" %}
+
+<header class="workspace-heading"><h1>Analyse a job advert</h1><p class="lede">Paste the advert below and select Analyse Job Advert.</p></header>
+<div class="checker-grid">
+<form class="card form" method="post" data-analyse>
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+  <header class="workspace-card-heading"><h2>Advert details</h2></header>
+  <label for="advert">Job advertisement</label>
+  <textarea id="advert" name="advert" rows="11" minlength="20" maxlength="12000" required aria-describedby="advert-tip count" placeholder="Paste the job description, requirements, benefits and application instructions…">{{ data.advert }}</textarea>
+  <div class="field-meta"><span id="advert-tip">Remove any personal information before pasting.</span><span id="count"></span></div>
+  <div class="fields">
+    <label>Job title <small>Optional</small><input name="title" maxlength="120" value="{{ data.title }}" placeholder="e.g. Junior Data Analyst"></label>
+    <label>Company name <small>Optional</small><input name="company" maxlength="120" value="{{ data.company }}" placeholder="e.g. Example Company"></label>
+  </div>
+  <div class="actions workspace-form-actions"><button class="button" type="submit">Analyse Job Advert</button><button class="ghost" type="button" data-clear>Clear</button><span class="loading" role="status" hidden>Analysing…</span></div>
+</form>
+<aside class="card guide"><h2>Before you submit</h2><p>Include the job duties, application instructions and published contact details.</p><p>Remove any personal information you added. Only results you choose to save appear in your history.</p></aside>
+</div>
+</section>
+{% endblock %}
