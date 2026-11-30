@@ -105,6 +105,12 @@ class JobGuardTests(unittest.TestCase):
         admin = hosted.test_client()
         self.assertEqual(self.auth(admin, "/admin/login", "admin_jobguardai").headers["Location"], "/admin")
         self.assertEqual(admin.get("/admin").status_code, 200)
+        replacement = "rotated-8"
+        rotated = create_app({"SECRET_KEY": "hosted-test", "DATABASE": path,
+                              "BOOTSTRAP_ADMIN_PASSWORD": replacement}).test_client()
+        self.assertEqual(self.auth(rotated, "/admin/login", "admin_jobguardai").status_code, 401)
+        self.assertEqual(self.auth(rotated, "/admin/login", "ADMIN_JOBGUARDAI",
+                                   password=replacement).headers["Location"], "/admin")
 
     def test_home_checker_entry_and_member_destination(self):
         visitor = self.app.test_client()

@@ -9,6 +9,7 @@ EMAIL = re.compile(
     r"[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
     r"@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
 )
+ADMIN_LOGIN_MIN_LENGTH = 8
 PROTECTED = {"checker", "save", "history", "view_result", "delete", "clear", "admin", "logout"}
 
 
@@ -95,7 +96,7 @@ def add_accounts(app, database):
         identifier = request.form.get(field, "").strip().lower()
         password = request.form.get("password", "")
         valid_identifier = USERNAME.fullmatch(identifier) if admin_sign_in else valid_email(identifier)
-        min_length = 8 if admin_sign_in else 12
+        min_length = ADMIN_LOGIN_MIN_LENGTH if admin_sign_in else 12
         if valid_identifier and min_length <= len(password) <= 128:
             user = verified_account(identifier, role, password)
             if user:
@@ -190,15 +191,22 @@ def add_accounts(app, database):
 
     if password := app.config.get("BOOTSTRAP_ADMIN_PASSWORD"):
         username = "admin_jobguardai"
-        if error := credential_error(username, password):
-            raise ValueError(f"Invalid hosted administrator password. {error}")
+        if not ADMIN_LOGIN_MIN_LENGTH <= len(password) <= 128:
+            raise ValueError("The hosted administrator password must contain 8 to 128 characters.")
         with app.app_context():
             db = database()
-            account = db.execute("SELECT role FROM accounts WHERE username=?", (username,)).fetchone()
+            account = db.execute("SELECT role, password_hash FROM accounts WHERE username=?", (username,)).fetchone()
             if not account:
                 insert_admin(db, username, password)
             elif account["role"] != "admin":
                 raise ValueError("The hosted administrator username is already in use.")
+            elif not check_password_hash(account["password_hash"], password):
+                with db:
+                    db.execute(
+                        "UPDATE accounts SET password_hash=? WHERE username=? AND role='admin'",
+                        (generate_password_hash(password), username),
+                    )
+
 
     @app.cli.command("create-admin")
     @click.option("--username", prompt=True)
