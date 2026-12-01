@@ -83,6 +83,31 @@ class JobGuardTests(unittest.TestCase):
         self.assertIn(b"No saved analyses yet.", self.client.get("/history").data)
         self.assertEqual(len(detect(ADVERT)), 6)
 
+    def test_download_pdf_for_unsaved_and_owned_saved_results(self):
+        form = self.form(title="Sales <Associate> & Support")
+        result = self.client.post("/checker", data=form)
+        self.assertIn(b'formaction="/checker/report"', result.data)
+        self.assertEqual(self.client.post("/checker/report", data={"advert": ADVERT}).status_code, 400)
+        self.assertEqual(self.client.post("/checker/report", data=self.form(advert="short")).status_code, 422)
+        with self.client.post("/checker/report", data=form) as download:
+            self.assertEqual(download.status_code, 200)
+            self.assertEqual(download.mimetype, "application/pdf")
+            self.assertIn("attachment; filename=JobGuard-AI-Risk-Assessment.pdf",
+                          download.headers["Content-Disposition"])
+            self.assertEqual(download.headers["Cache-Control"], "no-store")
+            self.assertTrue(download.data.startswith(b"%PDF-"))
+        self.assertIn(b"No saved analyses yet.", self.client.get("/history").data)
+
+        path = self.save()
+        self.assertIn(f'href="{path}/report"'.encode(), self.client.get(path).data)
+        with self.client.get(path + "/report") as download:
+            self.assertEqual(download.status_code, 200)
+            self.assertTrue(download.data.startswith(b"%PDF-"))
+        self.assertEqual(self.app.test_client().get(path + "/report").headers["Location"], "/login")
+        other = self.app.test_client()
+        self.assertEqual(self.auth(other, "/register", "other-pdf@example.com").status_code, 303)
+        self.assertEqual(other.get(path + "/report").status_code, 404)
+
     def test_saved_history_search_filter_delete_and_clear(self):
         first = self.save()
         second = self.save(title="Designer", company="Studio")

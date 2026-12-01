@@ -51,7 +51,7 @@ The checker scores the optional job title and advert body. The optional company 
 1. Create an account, then open Home and select **Check Job Advert**.
 2. Enter **Remote Support Assistant** and use this fictional advert: “Apply immediately. Pay a registration fee and send your passport to recruiter@gmail.com. We offer $350 per hour.”
 3. Compare the model estimate with the independent warning-sign list and review the verification steps.
-4. Save the result, then find it in History by title or risk. Open it, delete it, or clear the history through the confirmation prompt.
+4. Use **Download PDF** on a fresh or saved result to keep a shareable report. Save the result, then find it in History by title or risk. Open it, delete it, or clear the history through the confirmation prompt.
 5. Open **AI Model** to explain the holdout metrics, confusion matrix and class distribution.
 
 The test suite exercises the trained classifier, rendered evaluation, opt-in storage, history filtering and deletion, browser-session isolation, input limits, CSRF and HTML escaping. It uses temporary databases.

@@ -18,10 +18,10 @@
     {% if flags %}<ul class="flag-list">{% for item in flags %}<li><strong>{{ item.title }}</strong><span>{{ item.advice }}</span></li>{% endfor %}</ul>
     {% else %}<p>No listed warning patterns were found.</p>{% endif %}</article>
   </div>
-  <article class="card followup"><h2>Verify before applying</h2><ol><li>Find the vacancy on the company’s official careers page.</li><li>Contact the employer using a phone number or email you find independently.</li><li>Confirm the job duties, pay and hiring process in writing before sharing sensitive information or sending money.</li></ol></article>
+  <article class="card followup"><h2>Verify before applying</h2><ol>{% for step in verification_steps %}<li>{{ step }}</li>{% endfor %}</ol></article>
   <details class="card followup"><summary>View advertisement text</summary><p class="advert-text">{{ result.advert }}</p></details>
   <div class="actions followup workspace-result-actions">
-    {% if not saved %}<form method="post" action="{{ url_for('save') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="title" value="{{ result.title }}"><input type="hidden" name="company" value="{{ result.company }}"><input type="hidden" name="advert" value="{{ result.advert }}"><button class="button">Save Result</button></form>{% else %}<a class="button" href="{{ url_for('history') }}">Back to History</a>{% endif %}
+    {% if not saved %}<form class="actions" method="post" action="{{ url_for('save') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}"><input type="hidden" name="title" value="{{ result.title }}"><input type="hidden" name="company" value="{{ result.company }}"><input type="hidden" name="advert" value="{{ result.advert }}"><button class="button">Save Result</button> <button class="ghost" type="submit" formaction="{{ url_for('report_unsaved') }}">Download PDF</button></form>{% else %}<a class="button" href="{{ url_for('history') }}">Back to History</a> <a class="ghost" href="{{ url_for('report_saved', record_id=result.id) }}">Download PDF</a>{% endif %}
     <a class="ghost" href="{{ url_for('checker') }}">Analyse Another Advert</a>
   </div>
 </section>

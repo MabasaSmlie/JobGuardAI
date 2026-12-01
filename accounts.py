@@ -10,7 +10,7 @@ EMAIL = re.compile(
     r"@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}"
 )
 ADMIN_LOGIN_MIN_LENGTH = 8
-PROTECTED = {"checker", "save", "history", "view_result", "delete", "clear", "admin", "logout"}
+PROTECTED = {"checker", "save", "history", "view_result", "report_unsaved", "report_saved", "delete", "clear", "admin", "logout"}
 
 
 def valid_email(email):

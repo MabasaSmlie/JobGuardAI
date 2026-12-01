@@ -7,9 +7,10 @@ from functools import lru_cache
 from pathlib import Path
 
 import joblib
-from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, send_file, session, url_for
 
 from accounts import add_accounts
+from risk_report import VERIFICATION_STEPS, build_risk_report
 from warning_signs import detect
 
 ROOT = Path(__file__).resolve().parent
@@ -124,6 +125,19 @@ def create_app(config=None):
         score = float(model.predict_proba([text])[0, 1])
         return dict(data, score=score, risk="High" if score >= .65 else "Medium" if score >= .30 else "Low")
 
+    def render_result(result, saved):
+        return render_template(
+            "result.html", result=result, flags=detect(result["advert"]),
+            saved=saved, verification_steps=VERIFICATION_STEPS,
+        )
+
+    def download_report(result):
+        return send_file(
+            build_risk_report(result, detect(result["advert"])),
+            mimetype="application/pdf", as_attachment=True,
+            download_name="JobGuard-AI-Risk-Assessment.pdf",
+        )
+
     @app.get("/")
     def home():
         return render_template("home.html")
@@ -137,7 +151,15 @@ def create_app(config=None):
         if error:
             return render_template("checker.html", data=data, error=error), 422
         result = assess(data)
-        return render_template("result.html", result=result, flags=detect(data["advert"]), saved=False)
+        return render_result(result, saved=False)
+
+    @app.post("/checker/report")
+    def report_unsaved():
+        data = fields()
+        error = validation_error(data)
+        if error:
+            abort(422, error)
+        return download_report(assess(data))
 
     @app.post("/history/save")
     def save():
@@ -169,15 +191,22 @@ def create_app(config=None):
         ).fetchall()
         return render_template("history.html", records=records, query=query, risk=risk, risks=RISKS)
 
-    @app.get("/history/<int:record_id>")
-    def view_result(record_id):
+    def find_saved_result(record_id):
         result = database().execute(
             "SELECT * FROM analyses WHERE id=? AND owner=?",
             (record_id, f"account:{g.user['id']}"),
         ).fetchone()
         if result is None:
             abort(404)
-        return render_template("result.html", result=result, flags=detect(result["advert"]), saved=True)
+        return result
+
+    @app.get("/history/<int:record_id>")
+    def view_result(record_id):
+        return render_result(find_saved_result(record_id), saved=True)
+
+    @app.get("/history/<int:record_id>/report")
+    def report_saved(record_id):
+        return download_report(find_saved_result(record_id))
 
     @app.post("/history/<int:record_id>/delete")
     def delete(record_id):
