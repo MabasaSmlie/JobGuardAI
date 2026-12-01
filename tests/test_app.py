@@ -61,6 +61,15 @@ class JobGuardTests(unittest.TestCase):
         for value in report["metrics"].values():
             self.assertIn(f"{value:.3f}".encode(), self.client.get("/model").data)
 
+    def test_ocr_worker_only_allows_webassembly_on_its_own_response(self):
+        checker = self.client.get("/checker")
+        self.assertIn(b'Add text from a screenshot', checker.data)
+        self.assertNotIn("wasm-unsafe-eval", checker.headers["Content-Security-Policy"])
+        with self.client.get("/static/vendor/ocr/worker.min.js") as worker:
+            self.assertEqual(worker.status_code, 200)
+            self.assertIn("'wasm-unsafe-eval'", worker.headers["Content-Security-Policy"])
+            self.assertIn("public", worker.headers["Cache-Control"])
+
     def test_prediction_flags_escaping_and_opt_in(self):
         form = self.form()
         response = self.client.post("/checker", data=form)

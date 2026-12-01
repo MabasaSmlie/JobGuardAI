@@ -1,15 +1,27 @@
 {% extends 'base.html' %}
 {% block title %}Advert Checker · JobGuard AI{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/screenshot-ocr.css') }}">
+<script src="{{ url_for('static', filename='js/screenshot-ocr.js') }}" defer></script>
 <section class="wrap section workspace workspace-checker">
 {% include "_workspace_nav.html" %}
 
-<header class="workspace-heading"><h1>Analyse a job advert</h1><p class="lede">Paste the advert below and select Analyse Job Advert.</p></header>
+<header class="workspace-heading"><h1>Analyse a job advert</h1><p class="lede">Paste the advert or add text from a screenshot, then select Analyse Job Advert.</p></header>
 <div class="checker-grid">
 <form class="card form" method="post" data-analyse>
   <input type="hidden" name="csrf" value="{{ csrf_token }}">
   {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
   <header class="workspace-card-heading"><h2>Advert details</h2></header>
+  <fieldset class="screenshot-ocr" data-screenshot-ocr="{{ url_for('static', filename='vendor/ocr/tesseract.min.js') }}" hidden>
+    <legend>Add text from a screenshot</legend>
+    <p id="screenshot-help">Choose an English-language screenshot from WhatsApp, Facebook, or another app. PNG, JPG or WebP, up to 8 MB. The image stays on this device.</p>
+    <div class="screenshot-ocr-controls">
+      <label class="screenshot-file-label" for="job-screenshot">Job advert screenshot</label>
+      <input id="job-screenshot" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="screenshot-help">
+      <button class="ghost" type="button" disabled>Extract text</button>
+    </div>
+    <p class="screenshot-ocr-status" role="status"></p>
+  </fieldset>
   <label for="advert">Job advertisement</label>
   <textarea id="advert" name="advert" rows="11" minlength="20" maxlength="12000" required aria-describedby="advert-tip count" placeholder="Paste the job description, requirements, benefits and application instructions…">{{ data.advert }}</textarea>
   <div class="field-meta"><span id="advert-tip">Remove any personal information before pasting.</span><span id="count"></span></div>

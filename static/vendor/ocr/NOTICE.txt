@@ -1,0 +1,5 @@
+Browser OCR assets from official npm distributions, verified against their package integrity metadata.
+tesseract.js 6.0.1: https://github.com/naptha/tesseract.js
+tesseract.js-core 6.0.0: https://github.com/naptha/tesseract.js-core
+English integerized trained data from @tesseract.js-data/eng 1.0.0 (4.0.0_best_int): https://github.com/naptha/tessdata
+Tesseract and the upstream trained data are available under the Apache 2.0 licence.

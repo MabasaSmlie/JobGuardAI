@@ -98,6 +98,11 @@ def create_app(config=None):
             "default-src 'self'; img-src 'self'; frame-ancestors 'none'; "
             "base-uri 'none'; form-action 'self'"
         )
+        asset = request.view_args.get("filename", "") if request.endpoint == "static" else ""
+        if asset.startswith("vendor/ocr/"):
+            response.headers["Cache-Control"] = "public, max-age=86400"
+        if asset == "vendor/ocr/worker.min.js":
+            response.headers["Content-Security-Policy"] += "; script-src 'self' 'wasm-unsafe-eval'"
         return response
 
     def fields():
