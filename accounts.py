@@ -171,12 +171,18 @@ def add_accounts(app, database):
         risks = db.execute(
             """SELECT analyses.risk, COUNT(*) AS total FROM analyses
                JOIN accounts ON analyses.owner = 'account:' || accounts.id
+               WHERE accounts.role = 'member'
                GROUP BY analyses.risk"""
         )
         counts = {row["risk"]: row["total"] for row in risks}
         offset = max(0, min(request.args.get("offset", default=0, type=int), totals["total"]))
         users = db.execute(
-            """SELECT username, role, created FROM accounts
+            """SELECT accounts.username, accounts.role, accounts.created,
+                      CASE WHEN accounts.role = 'member' THEN (
+                          SELECT COUNT(*) FROM analyses
+                          WHERE analyses.owner = 'account:' || accounts.id
+                      ) END AS saved_adverts
+               FROM accounts
                ORDER BY id DESC LIMIT 25 OFFSET ?""", (offset,)
         ).fetchall()
         return render_template("admin.html", totals=totals, counts=counts, users=users, offset=offset)

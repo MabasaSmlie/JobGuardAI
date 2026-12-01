@@ -503,3 +503,5 @@ thead { background: #e9f0f3; }
 .workspace-checker .workspace-card-heading + label { margin-top: 0; }
 
 .auth-legacy { font-size: .9rem; }
+.admin-table .admin-saved-count { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-table td.admin-saved-count { font-weight: 750; }

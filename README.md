@@ -26,7 +26,7 @@ Create an administrator from the project folder. The command prompts for a usern
 .\.venv\Scripts\python.exe -m flask --app app:create_app create-admin
 ```
 
-Use Admin sign in at /admin/login to open the Admin dashboard. Members sign in at /login. It shows accounts and aggregate saved-analysis counts by risk. Public registration creates member accounts, and saved advert text stays private to the account that saved it.
+Use Admin sign in at /admin/login to open the Admin dashboard. Members sign in at /login. It shows the number of adverts each member currently has saved and a breakdown of member-saved adverts by risk. Public registration creates member accounts, and saved advert text stays private to the account that saved it.
 
 ## Architecture
 

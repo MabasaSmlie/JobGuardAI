@@ -153,6 +153,37 @@ class JobGuardTests(unittest.TestCase):
         self.assertIn(b"Saved analyses by risk", dashboard.data)
         self.assertNotIn(b"Private Company Name", dashboard.data)
 
+    def test_admin_counts_only_currently_saved_member_adverts(self):
+        other = self.app.test_client()
+        self.assertEqual(self.auth(other, "/register", "second-member@example.com").status_code, 303)
+        self.assertEqual(other.post("/checker", data=self.form(other)).status_code, 200)
+
+        first = self.save(title="First saved advert")
+        self.save(title="Second saved advert")
+        result = self.app.test_cli_runner().invoke(
+            args=["create-admin", "--username", "activity-admin", "--password", self.password]
+        )
+        self.assertEqual(result.exit_code, 0, result.output)
+        admin = self.app.test_client()
+        self.assertEqual(self.auth(admin, "/admin/login", "activity-admin").status_code, 303)
+        self.assertEqual(admin.post("/history/save", data=self.form(admin)).status_code, 303)
+
+        def saved_count(contents, account):
+            row = next(row for row in contents.split("</tr>") if account + "</span></th>" in row)
+            return re.search(r'<td class="admin-saved-count">(.*?)</td>', row)[1]
+
+        overview = admin.get("/admin").text
+        self.assertIn("<dt>Member saved adverts</dt><dd>2</dd>", overview)
+        self.assertEqual(saved_count(overview, "member-one@example.com"), "2")
+        self.assertEqual(saved_count(overview, "second-member@example.com"), "0")
+        self.assertIn("Not applicable", saved_count(overview, "activity-admin"))
+        self.assertNotIn("First saved advert", overview)
+
+        self.assertEqual(self.client.post(first + "/delete", data=self.form()).status_code, 303)
+        overview = admin.get("/admin").text
+        self.assertEqual(saved_count(overview, "member-one@example.com"), "1")
+        self.assertIn("<dt>Member saved adverts</dt><dd>1</dd>", overview)
+
     def test_history_persists_after_signing_in_again(self):
         path = self.save()
         self.assertEqual(self.client.post("/logout", data=self.form()).status_code, 303)

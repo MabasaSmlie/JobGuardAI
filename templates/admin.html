@@ -19,31 +19,32 @@
     {% set saved_total = counts.values()|sum %}
     <header class="admin-heading">
       <h1 id="admin-title">Admin dashboard</h1>
-      <p>Review registered accounts and saved advert analyses.</p>
+      <p>See how many job adverts each member has saved.</p>
     </header>
     <dl class="admin-stats">
       <div><dt>Registered accounts</dt><dd>{{ '{:,}'.format(totals.total) }}</dd></div>
       <div><dt>Administrators</dt><dd>{{ '{:,}'.format(totals.admins) }}</dd></div>
-      <div><dt>Saved analyses</dt><dd>{{ '{:,}'.format(saved_total) }}</dd></div>
+      <div><dt>Member saved adverts</dt><dd>{{ '{:,}'.format(saved_total) }}</dd></div>
     </dl>
     <div class="admin-panels">
       <section class="admin-panel" id="accounts" aria-labelledby="accounts-title">
         <header class="admin-panel-heading">
           <h2 id="accounts-title">Accounts</h2>
-          <p>Most recently registered first</p>
+          <p>The saved count shows the adverts currently in each member’s history.</p>
         </header>
         <div class="table-wrap">
           <table class="admin-table" aria-labelledby="accounts-title">
-            <thead><tr><th scope="col">Account</th><th scope="col">Role</th><th scope="col">Created (UTC)</th></tr></thead>
+            <thead><tr><th scope="col">Account</th><th scope="col">Role</th><th scope="col" class="admin-saved-count">Saved adverts</th><th scope="col">Created (UTC)</th></tr></thead>
             <tbody>
             {% for user in users %}
               <tr>
                 <th scope="row"><span class="account-name"><span class="admin-avatar" aria-hidden="true">{{ user.username[0]|upper }}</span>{{ user.username }}</span></th>
                 <td><span class="admin-role{% if user.role == 'admin' %} admin-role-elevated{% endif %}">{{ 'Administrator' if user.role == 'admin' else 'Member' }}</span></td>
+                <td class="admin-saved-count">{% if user.role == 'member' %}{{ '{:,}'.format(user.saved_adverts) }}{% else %}<span aria-label="Not applicable">—</span>{% endif %}</td>
                 <td><time datetime="{{ user.created.replace(' ', 'T') }}Z">{{ user.created }}</time></td>
               </tr>
             {% else %}
-              <tr><td colspan="3">No accounts on this page.</td></tr>
+              <tr><td colspan="4">No accounts on this page.</td></tr>
             {% endfor %}
             </tbody>
           </table>
@@ -59,9 +60,9 @@
       <section class="admin-panel admin-risk" id="risk" aria-labelledby="risk-title">
         <header class="admin-panel-heading">
           <h2 id="risk-title">Saved analyses by risk</h2>
-          <p>Share of all saved results</p>
+          <p>Share of adverts saved by members</p>
         </header>
-        {% if not saved_total %}<p class="admin-empty">No analyses have been saved yet.</p>{% endif %}
+        {% if not saved_total %}<p class="admin-empty">Members have not saved any adverts yet.</p>{% endif %}
         <dl class="admin-risk-list">
           {% for risk in ['Low','Medium','High'] %}
           {% set count = counts.get(risk, 0) %}
