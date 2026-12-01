@@ -1,0 +1,30 @@
+<div class="safety-chat" data-safety-chat>
+  <section class="safety-chat-panel" id="job-safety-chat" aria-labelledby="job-safety-chat-title" hidden>
+    <header class="safety-chat-heading">
+      <div><h2 id="job-safety-chat-title">Job Safety Chat</h2><p>Practical guidance for job seekers</p></div>
+      <button class="safety-chat-close" type="button" aria-label="Close Job Safety Chat">×</button>
+    </header>
+    <div class="safety-chat-content">
+      <div class="safety-chat-messages" role="log" aria-label="Chat messages" aria-live="polite" aria-relevant="additions">
+        <div class="safety-message"><p>What would you like help with? Ask a question or choose one below.</p></div>
+      </div>
+      <div class="safety-chat-prompts" aria-label="Suggested questions">
+        <button type="button" data-chat-question="Is it normal to pay for an interview?">Interview fees</button>
+        <button type="button" data-chat-question="How can I identify a fake recruiter?">Fake recruiters</button>
+        <button type="button" data-chat-question="What should I do if I have been scammed?">I’ve been scammed</button>
+      </div>
+    </div>
+    <form class="safety-chat-form">
+      <label class="safety-chat-label" for="job-safety-question">Ask a job safety question</label>
+      <div class="safety-chat-input">
+        <input id="job-safety-question" maxlength="400" required autocomplete="off" placeholder="Type your question">
+        <button class="button" type="submit">Send</button>
+      </div>
+      <p>Keep bank details, passwords and ID numbers out of the chat.</p>
+    </form>
+  </section>
+  <button class="safety-chat-toggle" type="button" aria-expanded="false" aria-controls="job-safety-chat" hidden>
+    <img src="{{ url_for('static', filename='shield.svg') }}" width="24" height="24" alt="">
+    Job Safety Chat
+  </button>
+</div>

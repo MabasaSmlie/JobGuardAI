@@ -28,6 +28,10 @@ Create an administrator from the project folder. The command prompts for a usern
 
 Use Admin sign in at /admin/login to open the Admin dashboard. Members sign in at /login. It shows the number of adverts each member currently has saved and a breakdown of member-saved adverts by risk. Public registration creates member accounts, and saved advert text stays private to the account that saved it.
 
+## Job Safety Chat
+
+The site-wide chat answers common job-scam questions about interview fees, recruiter verification, and steps to take after a suspected scam. It matches questions to prepared guidance and links to official sources. Messages stay in the current browser page, and the chat requires no external AI service.
+
 ## Architecture
 
 Flask renders Jinja templates. CSS handles responsive layouts, and JavaScript provides the live character count, clear control, loading status, mobile menu and history confirmation. Advert text goes to the local Flask process, and the model runs there. Unsaved adverts are rendered back to the browser without being written to SQLite. A signed browser session identifies the account. Each account can see and manage only its own saved records. The history database and session signing key are stored in `instance/`.

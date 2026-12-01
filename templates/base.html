@@ -8,6 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static',filename='shield.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static',filename='css/app.css') }}">
   <script src="{{ url_for('static',filename='js/app.js') }}" defer></script>
+  <script src="{{ url_for('static',filename='js/safety-chat.js') }}" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -34,5 +35,6 @@
 {% block content %}{% endblock %}
 </main>
 <footer class="site-footer"><div class="wrap footer-row"><strong>JobGuard AI</strong><span>Job advert risk checker · University project</span><a href="{{ url_for('about') }}">About this project</a></div></footer>
+{% include "_safety_chat.html" %}
 </body>
 </html>
